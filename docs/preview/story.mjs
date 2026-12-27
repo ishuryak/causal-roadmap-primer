@@ -19,12 +19,6 @@ function revealAnchor(hash) {
   }
   const target = document.getElementById(id);
   if (!target) return;
-  const checkpoint = target.closest('#practice-panels > details');
-  if (checkpoint) {
-    for (const panel of checkpoint.parentElement.children) panel.hidden = panel !== checkpoint;
-    document.getElementById('practice-component').value = checkpoint.id.slice('bleile-'.length);
-    document.querySelector('.practice-back')?.remove();
-  }
   for (let panel = target.closest('details'); panel; panel = panel.parentElement.closest('details')) {
     panel.open = true;
   }

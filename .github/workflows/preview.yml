@@ -1,14 +1,14 @@
-name: Roadmap test edition
+name: Eight-step walkthrough and estimator tutorial
 on:
   push:
     branches: [main]
-    paths: ["docs/preview/**", "docs/v2/**", "tests/test_preview.mjs", "tests/test_estimator_cousins.mjs", "tests/test_spotlight.mjs", ".github/workflows/preview.yml"]
+    paths: ["docs/preview/**", "docs/v2/**", "docs/*.mjs", "docs/sim3.json", "docs/style.css", "tests/test_preview.mjs", "tests/test_estimator_cousins.mjs", ".github/workflows/preview.yml"]
   pull_request:
-    paths: ["docs/preview/**", "docs/v2/**", "tests/test_preview.mjs", "tests/test_estimator_cousins.mjs", "tests/test_spotlight.mjs", ".github/workflows/preview.yml"]
+    paths: ["docs/preview/**", "docs/v2/**", "docs/*.mjs", "docs/sim3.json", "docs/style.css", "tests/test_preview.mjs", "tests/test_estimator_cousins.mjs", ".github/workflows/preview.yml"]
 permissions:
   contents: read
 jobs:
-  preview:
+  walkthrough:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -17,20 +17,9 @@ jobs:
           node-version: "20"
       - run: node tests/test_preview.mjs
       - run: node tests/test_estimator_cousins.mjs
-      - run: node tests/test_bleile_v2.mjs
-      - run: node tests/test_spotlight.mjs
-      - name: Glasshouses source, targeting and generated bundle
-        working-directory: docs/preview/glasshouses
-        run: |
-          npm ci --ignore-scripts
-          npm test
-          npm run build
-          git diff --exit-code -- index.html
       - run: |
           node --check docs/preview/app.mjs
-          node --check docs/preview/bleile.mjs
           node --check docs/preview/story.mjs
-          node --check docs/preview/practice-ui.mjs
-          node --check docs/preview/spotlight.mjs
-          node --check docs/preview/spotlight-model.mjs
           node --check docs/preview/estimators/cousins.mjs
+          node --check docs/preview/estimators/worksheet.mjs
+          node --check docs/preview/estimators/paper-reader.mjs

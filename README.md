@@ -45,6 +45,7 @@ This page is a companion to the [Causal Analysis for Survival Trajectories (CAST
 - `dag_paths.mjs`: the path logic and text of the interactive causal diagram.
 - `quiz/`: the roadmap self-test and the quiz engine. Edit `quiz/questions_source.json`, then run `node docs/quiz/build_bank.mjs docs/quiz/questions_source.json`.
 - `dag-quiz/`: the causal-diagram self-test, run by the same engine. Edit `dag-quiz/questions_source.json`, then run `node docs/quiz/build_bank.mjs docs/dag-quiz/questions_source.json docs/dag-quiz`.
+- `preview/`: an eight-step clinical walkthrough following a single case (`preview/`) and a companion estimator tutorial covering S-, T- and X-learners, TMLE and DML (`preview/estimators/`). Legacy `v2/` URLs redirect here.
 
 ## Maintaining the page
 

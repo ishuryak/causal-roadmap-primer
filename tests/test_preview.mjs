@@ -3,7 +3,6 @@ import {readFileSync,existsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
-import {COMPONENTS} from '../docs/v2/bleile-model.mjs';
 import {renderDrawing} from '../docs/preview/estimators/cohort-drawings.mjs';
 const file=new URL('../docs/preview/index.html',import.meta.url);
 const html=readFileSync(file,'utf8');
@@ -22,23 +21,33 @@ for(const cls of ['roadmap-flow']){
   assert(region,cls+' navigation exists');
   assert.deepEqual([...region.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),sections.map(s=>s[1]),'Navigation and lesson sequence agree');
 }
+assert(!html.includes('class="preview-banner"'),'No test-edition banner above the walkthrough');
 assert(!html.includes('class="chapter-track"'),'Use one step index instead of competing numbered navigation');
 assert(!html.includes('class="learning-takeaway"'),'Keep the main route free of repeated lesson summaries');
-for(const id of ['practice-fold','worksheet-fold','references-fold'])assert.match(html,new RegExp('<details\\b(?=[^>]*id="'+id+'")(?![^>]*\\bopen)[^>]*>'),'Optional material starts collapsed: '+id);
-assert(html.indexOf('id="causal-verdict"')<html.indexOf('id="bleile-game"'),'Game follows the core interpretation');
+assert(!/(?:bleile|glasshouse|spotlight|practice-fold)/i.test(html),'Retired gamification and spotlight embeds stay absent');
+assert(!/<meta\b[^>]*name="robots"[^>]*noindex/i.test(html),'Walkthrough is a live public companion, not noindex');
+for(const id of ['worksheet-fold','references-fold'])assert.match(html,new RegExp('<details\\b(?=[^>]*id="'+id+'")(?![^>]*\\bopen)[^>]*>'),'Optional material starts collapsed: '+id);
 assert(html.indexOf('id="estimand"')<html.indexOf('id="identify"'),'Causal estimand is defined before identification');
 assert(html.indexOf('id="identify"')<html.indexOf('id="statistical-target"'),'Statistical target follows identification');
-assert.match(html,/href="\.\.\/v2\/"/,'Keep comparison link');
-assert.match(html,/<meta\b(?=[^>]*name="robots")(?=[^>]*content="noindex, nofollow")[^>]*>/);
+assert.match(html,/href="\.\.\/"/,'Link back to the full primer');
 assert(!/\bsections? \d/i.test(html),'Cross-references must not retain the superseded section numbering');
 assert(!html.includes('0000000000001636'),'Preview citation points to the intended article');
 const controller=readFileSync(new URL('../docs/preview/app.mjs',import.meta.url),'utf8');
 assert(controller.includes('causal-roadmap-worksheet-preview-v1'),'Preview worksheet state is isolated');
-for (const component of COMPONENTS) {
-  assert(ids.includes(component.section), 'Each game component has a lesson destination');
-  assert(ids.includes('bleile-' + component.id), 'Checkpoint link exists before game initialization: ' + component.id);
+assert(!controller.includes('../v2/'),'Walkthrough controller imports directly from root docs/');
+for(const oldId of [...readFileSync(new URL('../docs/index.html',import.meta.url),'utf8').matchAll(/<section\b[^>]*id="([^"]+)"/g)].map(m=>m[1]))assert(ids.includes(oldId),'Preserve root section link '+oldId);
+for(const extraId of ['researcher','roadmap','observed-data','statistical-target','causal-verdict','transportability'])assert(ids.includes(extraId),'Preserve walkthrough anchor '+extraId);
+
+// Verify v2 redirects keep inbound links working cleanly.
+for (const [v2Path, target] of [
+  ['../docs/v2/index.html', '../preview/'],
+  ['../docs/v2/quiz/index.html', '../../quiz/'],
+  ['../docs/v2/dag-quiz/index.html', '../../dag-quiz/']
+]) {
+  const redirectHtml = readFileSync(new URL(v2Path, import.meta.url), 'utf8');
+  assert(redirectHtml.includes('url=' + target) && redirectHtml.includes(`href="${target}"`), v2Path + ' redirects to ' + target);
 }
-for(const oldId of [...readFileSync(new URL('../docs/v2/index.html',import.meta.url),'utf8').matchAll(/<section\b[^>]*id="([^"]+)"/g)].map(m=>m[1]))assert(ids.includes(oldId),'Preserve old section link '+oldId);
+
 const stepSix = html.slice(html.indexOf('id="estimators"'), html.indexOf('id="checks"'));
 assert(stepSix.split('<details')[0].includes('href="estimators/index.html"'), 'The tutorial is visible on the main Step 6 path');
 const overviewFile = new URL('estimators/index.html', file);
@@ -142,7 +151,5 @@ for (const method of ['tmle', 'dml']) {
     }
   }
 }
-assert.match(html, /<html\b[^>]*\bdata-theme="light"/, 'The test roadmap uses the white palette');
-const practice = html.slice(html.indexOf('id="spotlight-game"'), html.indexOf('class="bleile-workbench"'));
-assert(practice.includes('https://andystats.github.io/bleile-glasshouses/'), 'Practice links to the standalone confounding game');
-console.log('PASS preview navigation, ordering, deep links, assets, citation and isolated worksheet storage');
+assert.match(html, /<html\b[^>]*\bdata-theme="light"/, 'The walkthrough uses the light palette');
+console.log('PASS walkthrough navigation, ordering, deep links, v2 redirects, assets, citation and isolated worksheet storage');

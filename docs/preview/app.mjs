@@ -1,6 +1,6 @@
-import { runSim1, runSim2, SIM1_INDIRECT, SIM2 } from "../v2/sims.mjs";
-import { trialArgument } from "../v2/trial_argument.mjs";
-import { TEACHING_DAG, explanationHtml } from "../v2/dag_paths.mjs";
+import { runSim1, runSim2, SIM1_INDIRECT, SIM2 } from "../sims.mjs";
+import { trialArgument } from "../trial_argument.mjs";
+import { TEACHING_DAG, explanationHtml } from "../dag_paths.mjs";
 
 const $ = (s) => document.querySelector(s);
 const fmt = (x, d = 1) => {
@@ -284,7 +284,7 @@ rerenders.push(renderSim2);
 async function loadSim3() {
   const inline = document.getElementById("sim3-data");
   if (inline) return JSON.parse(inline.textContent);
-  const res = await fetch(new URL("../v2/sim3.json", import.meta.url));
+  const res = await fetch(new URL("../sim3.json", import.meta.url));
   return res.json();
 }
 loadSim3().then((d) => {
@@ -330,7 +330,7 @@ loadSim3().then((d) => {
   $("#sim3-readout").innerHTML = "<p>The precomputed results for this simulation could not be loaded. Reload the page to try again.</p>";
 });
 
-// Expand the optional reading without changing the main walkthrough or practice area.
+// Expand the optional reading without changing the main walkthrough.
 $("#expand-all").addEventListener("click", (e) => {
   const open = e.currentTarget.getAttribute("aria-pressed") !== "true";
   // Only disclosures inside the optional reading section.
@@ -398,8 +398,8 @@ choose();
 function argue() {
   const v = (n) => document.querySelector(`input[name="a-${n}"]:checked`).value;
   const r = trialArgument({ aim: v("aim"), prior: v("prior"), bench: v("bench"), ci: v("ci"), bias: v("bias"), support: v("support"), hte: v("hte") });
-  // Shared v2 decision logic retains its original section references. Translate
-  // display text here so the existing edition and scientific logic stay unchanged.
+  // Shared primer decision logic retains its original section references. Translate
+  // display text here so the root primer and scientific logic stay unchanged.
   const references = {2:"the target-trial discussion",4:"the effect-measure discussion",5:"the identification step",9:"the trial-data extension"};
   const referenceText = text => text.replace(/section (2|4|5|9)\b/g, (_, number) => references[number]);
   const block = (title, items) => (items.length ? `<p class="arg-h">${title}</p><ul>${items.map((t) => `<li>${esc(referenceText(t))}</li>`).join("")}</ul>` : "");
